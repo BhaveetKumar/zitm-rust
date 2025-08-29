@@ -1,0 +1,68 @@
+[package]
+name = "zitm-backend"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Web framework
+axum = "0.7"
+tokio = { version = "1.0", features = ["full"] }
+tower = "0.4"
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# gRPC
+tonic = "0.10"
+prost = "0.12"
+
+# Database
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "chrono", "uuid"] }
+postgres = "0.19"
+
+# Security
+jsonwebtoken = "9.2"
+rustls = "0.21"
+rustls-pemfile = "1.0"
+argon2 = "0.5"
+rand = "0.8"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Configuration
+config = "0.14"
+dotenv = "0.15"
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+opentelemetry = { version = "0.20", features = ["rt-tokio"] }
+opentelemetry-jaeger = "0.19"
+
+# Validation
+validator = { version = "0.16", features = ["derive"] }
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "1.0"
+
+# Async
+futures = "0.3"
+async-trait = "0.1"
+
+# YAML parsing
+serde_yaml = "0.9"
+
+# Regex
+regex = "1.0"
+
+[build-dependencies]
+tonic-build = "0.10"
+
+[[bin]]
+name = "zitm-backend"
+path = "src/main.rs"

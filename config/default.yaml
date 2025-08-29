@@ -1,0 +1,87 @@
+server:
+  host: "127.0.0.1"
+  port: 8080
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:3001"
+
+database:
+  url: "postgresql://zitm_user:zitm_password@localhost:5432/zitm_db"
+  max_connections: 10
+  timeout_seconds: 30
+
+security:
+  jwt_secret: "your-super-secret-jwt-key-change-this-in-production"
+  jwt_expiration_hours: 24
+  refresh_token_expiration_days: 30
+  password_hash_cost: 12
+  mtu_enabled: false
+  mtu_cert_path: null
+  mtu_key_path: null
+
+observability:
+  log_level: "info"
+  jaeger_endpoint: "http://localhost:14268/api/traces"
+  enable_tracing: true
+
+trust_mesh:
+  services:
+    api_gateway:
+      name: "api-gateway"
+      endpoint: "http://localhost:8081"
+      allowed_services:
+        - "user-service"
+        - "order-service"
+      attributes:
+        environment: "production"
+        version: "1.0.0"
+    
+    user_service:
+      name: "user-service"
+      endpoint: "http://localhost:8082"
+      allowed_services:
+        - "notification-service"
+      attributes:
+        environment: "production"
+        version: "1.0.0"
+    
+    order_service:
+      name: "order-service"
+      endpoint: "http://localhost:8083"
+      allowed_services:
+        - "user-service"
+        - "payment-service"
+      attributes:
+        environment: "production"
+        version: "1.0.0"
+
+  policies:
+    - name: "business-hours-access"
+      resource: "order-service"
+      action: "create"
+      conditions:
+        - attribute: "time"
+          operator: "in"
+          value: [9, 10, 11, 12, 13, 14, 15, 16, 17]
+      effect: "Allow"
+      priority: 1
+
+    - name: "admin-full-access"
+      resource: "*"
+      action: "*"
+      conditions:
+        - attribute: "role"
+          operator: "eq"
+          value: "admin"
+      effect: "Allow"
+      priority: 10
+
+    - name: "service-authentication"
+      resource: "service:*"
+      action: "authenticate"
+      conditions:
+        - attribute: "service_environment"
+          operator: "eq"
+          value: "production"
+      effect: "Allow"
+      priority: 5

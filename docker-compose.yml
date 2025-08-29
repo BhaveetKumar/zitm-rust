@@ -1,0 +1,89 @@
+version: "3.8"
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: zitm-postgres
+    environment:
+      POSTGRES_DB: zitm_db
+      POSTGRES_USER: zitm_user
+      POSTGRES_PASSWORD: zitm_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zitm_user -d zitm_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Jaeger for distributed tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: zitm-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: true
+    ports:
+      - "16686:16686" # UI
+      - "14268:14268" # HTTP collector
+      - "14250:14250" # gRPC collector
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:16686",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ZTIM Backend
+  zitm-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zitm-backend
+    environment:
+      DATABASE__URL: postgresql://zitm_user:zitm_password@postgres:5432/zitm_db
+      SECURITY__JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      OBSERVABILITY__JAEGER_ENDPOINT: http://jaeger:14268/api/traces
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      jaeger:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ZTIM Dashboard (Next.js UI)
+  zitm-dashboard:
+    build:
+      context: ./zitm-dashboard
+      dockerfile: Dockerfile
+    container_name: zitm-dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    depends_on:
+      - zitm-backend
+    volumes:
+      - ./zitm-dashboard/src:/app/src:ro
+      - ./zitm-dashboard/public:/app/public:ro
+
+volumes:
+  postgres_data:

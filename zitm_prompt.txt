@@ -1,0 +1,132 @@
+# Prompt: Build a Zero-Trust Identity Mesh (ZTIM) in Rust
+
+You are to build a **Zero-Trust Identity and Access Management system (ZTIM)** in **Rust** with a **UI dashboard** and **multi-language SDKs**. This project must be runnable on a **local system** and follow **staff-level engineering principles**.
+
+---
+
+## Core Concept
+A **zero-trust identity mesh**, inspired by Okta/Auth0 but simplified for local demonstration. It should enforce **authentication, authorization, and observability** across services and users with **least privilege access**.
+
+---
+
+## Features
+
+1. Authentication & Identity
+- JWT-based authentication with refresh tokens.
+- mTLS (mutual TLS) for service-to-service authentication.
+- Pluggable identity providers (local DB first, OAuth later).
+
+2. Authorization
+- **RBAC (Role-Based Access Control)**.
+- **ABAC (Attribute-Based Access Control)** (e.g., time, IP, department).
+- Policy enforcement via middleware.
+
+3. Trust & Policies
+- Service-to-service trust defined via **YAML/JSON config**.
+- Fine-grained access policies.
+- Support for deny/allow lists.
+
+4. Observability & Security
+- Distributed tracing (OpenTelemetry).
+- Audit logging (structured JSON logs).
+- Security events (failed login, revoked cert).
+
+5. Developer Experience
+- REST + gRPC APIs for external services.
+- SDKs in **Rust, Go, and Node.js** to easily integrate apps.
+- Postman collection with **pre-request and post-request scripts**.
+
+6. Admin Dashboard (UI)
+- Built with **React + Tailwind + shadcn/ui**.
+- Features:
+  - Manage users, roles, attributes, and policies.
+  - View service-to-service trust map.
+  - View live audit logs & traces.
+  - Policy simulator (test if request would be allowed/denied).
+
+---
+
+## Architecture & Design Patterns
+
+- **Clean Architecture (Hexagonal)** → separate domain, infrastructure, and adapters.
+- **Singleton** → for config, logger, and tracing setup.
+- **Builder Pattern** → for constructing JWT/mTLS validation pipelines.
+- **Adapter Pattern** → for pluggable identity providers (DB, OAuth, LDAP).
+- **Observer Pattern** → for audit logging and security events.
+- **Factory Pattern** → for SDK client creation.
+
+---
+
+## Tech Stack
+
+- **Backend:** Rust (Axum or Actix Web, tonic for gRPC).
+- **Database:** PostgreSQL (users, roles, policies).
+- **Security:** JWT (jsonwebtoken crate), mTLS (rustls), hashing (argon2).
+- **Observability:** OpenTelemetry + Jaeger.
+- **UI Dashboard:** React + Tailwind + shadcn/ui + Recharts.
+- **SDKs:**
+  - Rust crate.
+  - Go module.
+  - Node.js NPM package.
+
+---
+
+## Project Deliverables
+
+1. **Rust Backend**
+   - Auth & policy engine.
+   - REST + gRPC APIs.
+   - Config-driven trust mesh.
+
+2. **UI Dashboard** (React)
+   - User & service management.
+   - Live policy monitoring.
+   - Trust graph visualization.
+
+3. **SDKs**
+   - Rust, Go, Node.js client libraries.
+   - Examples of integrating with a sample app.
+
+4. **Postman Collection**
+   - Auth flows.
+   - Policy enforcement examples.
+   - Pre-request & post-request scripts for tokens.
+
+5. **Automation**
+   - Docker Compose for backend + DB + UI + Jaeger.
+   - Makefile for build/test/run.
+   - GitHub Actions CI pipeline.
+
+---
+
+## Testing & Validation
+
+- Unit tests for auth/policy engine.
+- Integration tests for end-to-end flows.
+- Fault injection (e.g., expired cert, invalid JWT).
+- Benchmark auth throughput (RPS).
+
+---
+
+## Expected User Flow (Demo)
+
+1. Admin adds services & roles in dashboard.
+2. Service A requests access to Service B → ZTIM enforces policy.
+3. User logs in, receives JWT, and accesses API.
+4. Dashboard shows real-time logs, trust graph, and policies in effect.
+
+---
+
+## Output Expectations
+
+- Clean, production-grade Rust code with comments.
+- Well-structured React UI (minimalist, modern design).
+- Multi-language SDKs with integration examples.
+- Dockerized deployment for local demo.
+- Postman collection for API exploration.
+- Documentation in **README.md** (setup, architecture, usage).
+
+---
+
+⚡ **Goal:** This project should **look and feel like a professional open-source product** a Staff Engineer would build.
+
