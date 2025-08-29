@@ -1,317 +1,313 @@
 # ZTIM - Zero-Trust Identity Mesh
 
-A comprehensive **Zero-Trust Identity and Access Management system** built in Rust with a modern React dashboard and multi-language SDKs. This project demonstrates enterprise-grade security patterns with authentication, authorization, and observability.
-
-## 🚀 Features
-
-### 🔐 Authentication & Identity
-
-- **JWT-based authentication** with refresh tokens
-- **mTLS (mutual TLS)** for service-to-service authentication
-- **Pluggable identity providers** (local DB, OAuth, LDAP ready)
-- **Password hashing** with Argon2
-
-### 🛡️ Authorization
-
-- **RBAC (Role-Based Access Control)** with fine-grained permissions
-- **ABAC (Attribute-Based Access Control)** with dynamic policies
-- **Policy enforcement** via middleware
-- **Service-to-service trust** defined via YAML/JSON config
-
-### 🔍 Observability & Security
-
-- **Distributed tracing** with OpenTelemetry + Jaeger
-- **Structured audit logging** in JSON format
-- **Security event monitoring** (failed logins, policy violations)
-- **Real-time dashboard** for monitoring
-
-### 🛠️ Developer Experience
-
-- **REST + gRPC APIs** for external services
-- **Multi-language SDKs** (Rust, Go, Node.js)
-- **Postman collection** with pre/post-request scripts
-- **Docker Compose** for easy local development
-
-### 📊 Admin Dashboard
-
-- **React + Tailwind + shadcn/ui** modern interface
-- **User, role, and policy management**
-- **Service-to-service trust visualization**
-- **Live audit logs & traces**
-- **Policy simulator** for testing
+A comprehensive Zero-Trust Identity Mesh (ZTIM) system built with Rust backend and React/Next.js frontend, providing enterprise-grade authentication, authorization, and observability.
 
 ## 🏗️ Architecture
 
+ZTIM follows a clean architecture pattern with clear separation of concerns:
+
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   React UI      │    │   REST API      │    │   gRPC API      │
-│   Dashboard     │◄──►│   (Axum)        │◄──►│   (Tonic)       │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                                │
-                                ▼
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Domain        │    │   Infrastructure │    │   Observability │
-│   Layer         │◄──►│   Layer          │◄──►│   Layer          │
-│                 │    │                 │    │                 │
-│ • Auth          │    │ • PostgreSQL    │    │ • OpenTelemetry │
-│ • Authorization │    │ • Repositories  │    │ • Jaeger        │
-│ • Users         │    │ • Services      │    │ • Audit Logs    │
-│ • Policies      │    │ • Middleware    │    │ • Security      │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
+┌─────────────────────────────────────────────────────────────┐
+│                    Presentation Layer                       │
+├─────────────────────────────────────────────────────────────┤
+│  React Dashboard (Next.js)  │  REST API (Axum)  │  gRPC API │
+├─────────────────────────────────────────────────────────────┤
+│                    Application Layer                        │
+├─────────────────────────────────────────────────────────────┤
+│  Auth Service  │  Authorization Service  │  Audit Service   │
+├─────────────────────────────────────────────────────────────┤
+│                    Domain Layer                             │
+├─────────────────────────────────────────────────────────────┤
+│  Users  │  Policies  │  Services  │  Audit Logs  │  Events  │
+├─────────────────────────────────────────────────────────────┤
+│                  Infrastructure Layer                       │
+├─────────────────────────────────────────────────────────────┤
+│  PostgreSQL  │  Jaeger  │  External Services  │  Identity   │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## 🚀 Quick Start
+## 🚀 Features
+
+### 🔐 Authentication & Authorization
+- **JWT-based Authentication** with refresh tokens
+- **Role-Based Access Control (RBAC)** and **Attribute-Based Access Control (ABAC)**
+- **Multi-Factor Authentication (MFA)** support
+- **Service-to-Service Authentication** with mTLS
+- **Fine-grained Policy Management** with YAML/JSON configuration
+
+### 🛡️ Security
+- **Zero-Trust Architecture** - never trust, always verify
+- **Argon2 Password Hashing** for secure credential storage
+- **Structured Audit Logging** for compliance and monitoring
+- **Security Event Detection** and alerting
+- **Trust Policy Enforcement** for service communication
+
+### 📊 Observability
+- **OpenTelemetry Integration** for distributed tracing
+- **Jaeger Tracing** for request flow visualization
+- **Structured JSON Logging** with correlation IDs
+- **Real-time Dashboard** with metrics and analytics
+- **Security Event Monitoring** and alerting
+
+### 🎨 Modern UI Dashboard
+- **React 18** with **Next.js 15** App Router
+- **Tailwind CSS** for responsive design
+- **shadcn/ui** component library
+- **Recharts** for interactive data visualization
+- **Dark/Light Mode** support
+- **Real-time Updates** and notifications
+
+## 🛠️ Tech Stack
+
+### Backend (Rust)
+- **Framework**: Axum (REST API), Tonic (gRPC)
+- **Database**: PostgreSQL with SQLx ORM
+- **Authentication**: JWT, Argon2
+- **Observability**: OpenTelemetry, Jaeger
+- **Configuration**: YAML/JSON with environment overrides
+- **Testing**: Mock repositories for development
+
+### Frontend (Next.js)
+- **Framework**: Next.js 15 with App Router
+- **Styling**: Tailwind CSS
+- **Components**: shadcn/ui
+- **Charts**: Recharts
+- **HTTP Client**: Axios
+- **State Management**: React Hooks
+
+### Infrastructure
+- **Containerization**: Docker & Docker Compose
+- **Database**: PostgreSQL 15
+- **Tracing**: Jaeger
+- **CI/CD**: GitHub Actions ready
+
+## 📦 Quick Start
 
 ### Prerequisites
-
-- **Rust** 1.75+ ([Install](https://rustup.rs/))
-- **Docker** & **Docker Compose** ([Install](https://docs.docker.com/get-docker/))
-- **PostgreSQL** (optional, for local development)
+- **Rust** 1.70+
+- **Node.js** 18+
+- **Docker** & **Docker Compose**
+- **PostgreSQL** (optional, can run without database)
 
 ### Option 1: Docker Compose (Recommended)
 
-1. **Clone the repository**
-
-   ```bash
-   git clone <repository-url>
-   cd zitm-rust
-   ```
-
-2. **Start all services**
-
-   ```bash
-   make docker-run
-   ```
-
-3. **Access the services**
-   - **Backend API**: http://localhost:8080
-   - **Dashboard**: http://localhost:3000
-   - **Jaeger UI**: http://localhost:16686
-   - **PostgreSQL**: localhost:5432
-
-### Option 2: Local Development
-
-1. **Setup environment**
-
-   ```bash
-   cp env.example .env
-   # Edit .env with your configuration
-   ```
-
-2. **Setup database** (if using local PostgreSQL)
-
-   ```bash
-   make setup-db
-   ```
-
-3. **Build and run**
-   ```bash
-   make build
-   make run
-   ```
-
-## 📚 API Documentation
-
-### Authentication Endpoints
-
 ```bash
-# Register a new user
-POST /api/auth/register
-{
-  "email": "user@example.com",
-  "username": "user",
-  "password": "securepassword",
-  "first_name": "John",
-  "last_name": "Doe"
-}
+# Clone the repository
+git clone <repository-url>
+cd zitm-rust
 
-# Login
-POST /api/auth/login
-{
-  "username": "user",
-  "password": "securepassword"
-}
+# Start all services
+docker-compose up -d
 
-# Refresh token
-POST /api/auth/refresh
-{
-  "refresh_token": "your-refresh-token"
-}
+# Access the services
+# Dashboard: http://localhost:3000
+# Backend API: http://localhost:8080
+# Jaeger: http://localhost:16686
 ```
 
-### User Management
+### Option 2: Development Mode
 
 ```bash
-# Get user profile
-GET /api/users/profile
-Authorization: Bearer <jwt-token>
+# Backend
+cargo run
 
-# Update user
-PUT /api/users/{id}
-Authorization: Bearer <jwt-token>
-{
-  "first_name": "Updated Name",
-  "attributes": {
-    "department": "Engineering"
-  }
-}
+# Frontend (in another terminal)
+cd zitm-dashboard
+npm install
+npm run dev
 ```
 
-### Policy Management
+### Option 3: Production Build
 
 ```bash
-# Create policy
-POST /api/policies
-Authorization: Bearer <jwt-token>
-{
-  "name": "business-hours-access",
-  "resource": "order-service",
-  "action": "create",
-  "conditions": [
-    {
-      "attribute": "time",
-      "operator": "in",
-      "value": [9, 10, 11, 12, 13, 14, 15, 16, 17]
-    }
-  ],
-  "effect": "Allow"
-}
+# Build and run backend
+cargo build --release
+./target/release/zitm-backend
+
+# Build and run frontend
+cd zitm-dashboard
+npm run build
+npm start
 ```
 
 ## 🔧 Configuration
 
 ### Environment Variables
 
+Create a `.env` file based on `env.example`:
+
 ```bash
 # Database
-DATABASE__URL=postgresql://user:password@localhost:5432/zitm_db
-DATABASE__MAX_CONNECTIONS=10
+DATABASE_URL=postgresql://user:password@localhost:5432/zitm
 
 # Security
-SECURITY__JWT_SECRET=your-super-secret-jwt-key
-SECURITY__JWT_EXPIRATION_HOURS=24
+JWT_SECRET=your-super-secret-jwt-key-change-in-production
+JWT_EXPIRATION_HOURS=24
+REFRESH_TOKEN_EXPIRATION_DAYS=30
 
 # Server
-SERVER__HOST=127.0.0.1
-SERVER__PORT=8080
+SERVER_PORT=8080
 
 # Observability
-OBSERVABILITY__LOG_LEVEL=info
-OBSERVABILITY__JAEGER_ENDPOINT=http://localhost:14268/api/traces
+LOG_LEVEL=info
+JAEGER_ENDPOINT=http://localhost:14268/api/traces
 ```
 
-### Trust Mesh Configuration
+### Trust Policies
+
+Configure service-to-service trust policies in `config/default.yaml`:
 
 ```yaml
 trust_mesh:
   services:
-    api_gateway:
-      name: "api-gateway"
-      endpoint: "http://localhost:8081"
-      allowed_services:
-        - "user-service"
-        - "order-service"
-      attributes:
-        environment: "production"
-        version: "1.0.0"
-
+    api-gateway:
+      allowed_services: ["user-service", "payment-service"]
+      environment: "production"
+    
+    user-service:
+      allowed_services: ["database"]
+      environment: "production"
+  
   policies:
-    - name: "business-hours-access"
-      resource: "order-service"
-      action: "create"
+    - name: "strict-production"
+      effect: "allow"
       conditions:
-        - attribute: "time"
-          operator: "in"
-          value: [9, 10, 11, 12, 13, 14, 15, 16, 17]
-      effect: "Allow"
+        environment: "production"
+        time_window: "business-hours"
+```
+
+## 📚 API Documentation
+
+### Authentication Endpoints
+
+```bash
+# Login
+POST /api/auth/login
+{
+  "username": "user",
+  "password": "password"
+}
+
+# Register
+POST /api/auth/register
+{
+  "email": "user@example.com",
+  "username": "user",
+  "password": "password",
+  "first_name": "John",
+  "last_name": "Doe"
+}
+
+# Refresh Token
+POST /api/auth/refresh
+{
+  "refresh_token": "token"
+}
+
+# Logout
+POST /api/auth/logout
+```
+
+### Health Check
+
+```bash
+GET /health
+# Returns: "OK"
 ```
 
 ## 🧪 Testing
 
-### Run Tests
+### Backend Tests
 
 ```bash
-make test
-```
+# Run all tests
+cargo test
 
-### Integration Tests
-
-```bash
-# Start test environment
-docker-compose -f docker-compose.test.yml up -d
+# Run with coverage
+cargo tarpaulin
 
 # Run integration tests
 cargo test --test integration
-
-# Cleanup
-docker-compose -f docker-compose.test.yml down
 ```
 
-### Load Testing
+### Frontend Tests
 
 ```bash
-# Install wrk
-cargo install wrk
+cd zitm-dashboard
 
-# Run load test
-wrk -t12 -c400 -d30s http://localhost:8080/health
+# Run tests
+npm test
+
+# Run with coverage
+npm run test:coverage
+
+# Run E2E tests
+npm run test:e2e
 ```
 
-## 📊 Monitoring & Observability
+## 📊 Dashboard Features
 
-### Metrics
+### Authentication
+- Secure login with JWT tokens
+- User session management
+- Role-based access control
 
-- **Request rate**: Requests per second
-- **Response time**: P50, P95, P99 latencies
-- **Error rate**: 4xx, 5xx error percentages
-- **Authentication success/failure rates**
+### Dashboard Overview
+- Real-time system statistics
+- Authentication activity charts
+- Security event monitoring
+- Recent activity feed
 
-### Traces
+### User Management
+- User creation and management
+- Role assignment
+- Permission management
+- User activity tracking
 
-- **Distributed tracing** across services
-- **Request flow visualization** in Jaeger
-- **Performance bottleneck identification**
+### Service Management
+- Service registration
+- Trust policy configuration
+- Service health monitoring
+- Certificate management
 
-### Logs
+### Policy Management
+- RBAC/ABAC policy creation
+- Policy evaluation
+- Policy testing and validation
+- Policy versioning
 
-- **Structured JSON logs** for easy parsing
-- **Audit trail** for compliance
-- **Security event logging**
+### Audit & Security
+- Comprehensive audit logs
+- Security event detection
+- Compliance reporting
+- Real-time alerts
 
 ## 🔒 Security Features
 
-### Authentication
+### Zero-Trust Principles
+- **Never Trust, Always Verify**: Every request is authenticated and authorized
+- **Least Privilege Access**: Users and services get minimal required permissions
+- **Continuous Monitoring**: All activities are logged and monitored
+- **Micro-segmentation**: Fine-grained access control between services
 
-- **JWT tokens** with configurable expiration
-- **Refresh token rotation**
-- **Password hashing** with Argon2
-- **Rate limiting** on auth endpoints
-
-### Authorization
-
-- **Role-based access control (RBAC)**
-- **Attribute-based access control (ABAC)**
-- **Policy evaluation** with multiple conditions
-- **Service-to-service authentication**
-
-### Data Protection
-
-- **Encrypted data at rest** (database)
-- **TLS encryption** in transit
-- **Secure headers** (HSTS, CSP, etc.)
-- **Input validation** and sanitization
+### Security Measures
+- **Encryption at Rest**: All sensitive data is encrypted
+- **Encryption in Transit**: TLS/SSL for all communications
+- **Secure Headers**: Security headers for web applications
+- **Input Validation**: Comprehensive input sanitization
+- **Rate Limiting**: Protection against brute force attacks
 
 ## 🚀 Deployment
 
-### Production Checklist
+### Docker Deployment
 
-- [ ] Change default JWT secret
-- [ ] Configure production database
-- [ ] Set up SSL/TLS certificates
-- [ ] Configure monitoring and alerting
-- [ ] Set up backup strategy
-- [ ] Configure rate limiting
-- [ ] Set up CI/CD pipeline
+```bash
+# Build images
+docker-compose build
+
+# Deploy to production
+docker-compose -f docker-compose.prod.yml up -d
+```
 
 ### Kubernetes Deployment
 
@@ -321,42 +317,69 @@ kubectl apply -f k8s/
 
 # Check deployment status
 kubectl get pods -n zitm
-kubectl get services -n zitm
 ```
+
+### Cloud Deployment
+
+The application is designed to be cloud-native and can be deployed to:
+- **AWS** (ECS, EKS)
+- **Google Cloud** (GKE, Cloud Run)
+- **Azure** (AKS, Container Instances)
+- **DigitalOcean** (Kubernetes)
+
+## 📈 Monitoring & Observability
+
+### Metrics
+- Authentication success/failure rates
+- API response times
+- Database connection health
+- Security event frequency
+
+### Logging
+- Structured JSON logs
+- Correlation IDs for request tracing
+- Log levels (DEBUG, INFO, WARN, ERROR)
+- Centralized log aggregation
+
+### Tracing
+- Distributed request tracing
+- Service dependency mapping
+- Performance bottleneck identification
+- Error propagation tracking
 
 ## 🤝 Contributing
 
-1. **Fork the repository**
-2. **Create a feature branch**: `git checkout -b feature/amazing-feature`
-3. **Commit your changes**: `git commit -m 'Add amazing feature'`
-4. **Push to the branch**: `git push origin feature/amazing-feature`
-5. **Open a Pull Request**
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ### Development Guidelines
-
-- Follow **Rust coding standards**
-- Write **comprehensive tests**
-- Update **documentation**
-- Follow **conventional commits**
+- Follow Rust coding standards
+- Write comprehensive tests
+- Update documentation
+- Use conventional commit messages
+- Ensure all CI checks pass
 
 ## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+## 🆘 Support
+
+- **Documentation**: [Wiki](link-to-wiki)
+- **Issues**: [GitHub Issues](link-to-issues)
+- **Discussions**: [GitHub Discussions](link-to-discussions)
+- **Email**: support@ztim.example.com
+
 ## 🙏 Acknowledgments
 
-- **Axum** for the web framework
-- **SQLx** for database operations
-- **Tonic** for gRPC support
-- **OpenTelemetry** for observability
-- **React** and **Tailwind** for the UI
-
-## 📞 Support
-
-- **Issues**: [GitHub Issues](https://github.com/your-org/zitm-rust/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/your-org/zitm-rust/discussions)
-- **Documentation**: [Wiki](https://github.com/your-org/zitm-rust/wiki)
+- **Rust Community** for the excellent ecosystem
+- **Next.js Team** for the amazing React framework
+- **shadcn/ui** for the beautiful component library
+- **OpenTelemetry** for observability standards
 
 ---
 
-**Built with ❤️ by the ZTIM Team**
+**ZTIM** - Building secure, scalable, and observable identity systems for the modern world. 🔐✨
